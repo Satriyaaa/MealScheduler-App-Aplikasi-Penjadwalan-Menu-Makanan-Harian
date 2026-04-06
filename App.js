@@ -8,8 +8,29 @@ import {
   StyleSheet
 } from 'react-native';
 
+/* =========================
+   Komponen Child (Props)
+========================= */
+function MealItem({ title }) {
+  return (
+    <View style={styles.mealCard}>
+      <Text style={styles.mealText}>{title}</Text>
+    </View>
+  );
+}
+
+/* =========================
+   Komponen Utama
+========================= */
 export default function HomeScreen() {
   const [search, setSearch] = useState('');
+
+  // STATE meal list
+  const [meals, setMeals] = useState([
+    { id: 1, title: '🍳 Breakfast - Omelette' },
+    { id: 2, title: '🍛 Lunch - Nasi Goreng' },
+    { id: 3, title: '🍝 Dinner - Spaghetti' }
+  ]);
 
   return (
     <ScrollView style={styles.container}>
@@ -47,23 +68,20 @@ export default function HomeScreen() {
       <View style={styles.section}>
         <Text style={styles.sectionTitle}>Your Meal Plan</Text>
 
-        <View style={styles.mealCard}>
-          <Text style={styles.mealText}>🍳 Breakfast - Omelette</Text>
-        </View>
+        {/* Kirim data ke komponen MealItem (props) */}
+        {meals.map((item) => (
+          <MealItem key={item.id} title={item.title} />
+        ))}
 
-        <View style={styles.mealCard}>
-          <Text style={styles.mealText}>🍛 Lunch - Nasi Goreng</Text>
-        </View>
-
-        <View style={styles.mealCard}>
-          <Text style={styles.mealText}>🍝 Dinner - Spaghetti</Text>
-        </View>
       </View>
 
     </ScrollView>
   );
 }
 
+/* =========================
+   Styles
+========================= */
 const styles = StyleSheet.create({
   container: {
     flex: 1,
