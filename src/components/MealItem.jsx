@@ -1,13 +1,15 @@
 import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 
-export default function MealItem({ title }) {
+const MealItem = ({ title }) => {
   return (
     <View style={styles.mealCard}>
       <Text style={styles.mealText}>{title}</Text>
     </View>
   );
-}
+};
+
+export default MealItem;
 
 const styles = StyleSheet.create({
   mealCard: {
