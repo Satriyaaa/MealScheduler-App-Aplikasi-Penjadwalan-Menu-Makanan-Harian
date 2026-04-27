@@ -1,5 +1,12 @@
-import EditProfileScreen from './src/screens/EditProfileScreen';
+import React from 'react';
+import { NavigationContainer } from '@react-navigation/native';
+
+import AppNavigator from './src/navigation/AppNavigator';
 
 export default function App() {
-  return <EditProfileScreen />;
+  return (
+    <NavigationContainer>
+      <AppNavigator />
+    </NavigationContainer>
+  );
 }

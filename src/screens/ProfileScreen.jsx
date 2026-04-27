@@ -12,7 +12,7 @@ import { Ionicons } from '@expo/vector-icons';
 import ProfileItem from '../components/ProfileItem';
 import { profileMenuData } from '../data/profileMenuData';
 
-export default function ProfileScreen() {
+export default function ProfileScreen({ navigation }) {
   return (
     <ScrollView style={styles.container}>
 
@@ -46,7 +46,13 @@ export default function ProfileScreen() {
             key={item.id}
             title={item.title}
             icon={item.icon}
-            onPress={() => alert(item.title)}
+            onPress={() => {
+              if (item.title === 'Edit Profile') {
+                navigation.navigate('EditProfile');
+              } else {
+                alert(item.title);
+              }
+            }}
           />
         ))}
       </View>
