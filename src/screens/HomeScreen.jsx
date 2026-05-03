@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import {
   View,
   Text,
@@ -6,7 +6,8 @@ import {
   ScrollView,
   TextInput,
   StyleSheet,
-  TouchableOpacity
+  TouchableOpacity,
+  Animated
 } from 'react-native';
 
 import { Ionicons } from '@expo/vector-icons';
@@ -18,46 +19,67 @@ export default function HomeScreen() {
   const [search, setSearch] = useState('');
   const [meals, setMeals] = useState(mealData);
 
+  const fadeAnim = useRef(new Animated.Value(0)).current;
+  const slideAnim = useRef(new Animated.Value(50)).current;
+
+  useEffect(() => {
+    Animated.parallel([
+      Animated.timing(fadeAnim, {
+        toValue: 1,
+        duration: 800,
+        useNativeDriver: true
+      }),
+      Animated.timing(slideAnim, {
+        toValue: 0,
+        duration: 800,
+        useNativeDriver: true
+      })
+    ]).start();
+  }, []);
+
   const handleAddMeal = () => {
     alert('Fitur Add Meal Plan belum tersedia 😄');
   };
 
   return (
     <ScrollView style={styles.container}>
-      
-      {/* HEADER */}
-      <View style={styles.header}>
-        
-        {/* BARIS ATAS */}
+
+      <Animated.View style={[
+        styles.header,
+        { opacity: fadeAnim, transform: [{ translateY: slideAnim }] }
+      ]}>
         <View style={styles.topRow}>
           <Text style={styles.title}>MealScheduler</Text>
 
-          {/* ICON PROFILE */}
           <TouchableOpacity>
             <Ionicons name="person-circle-outline" size={30} color="#fff" />
           </TouchableOpacity>
         </View>
 
         <Text style={styles.subtitle}>Plan your meals easily 🍽️</Text>
-      </View>
+      </Animated.View>
 
-      {/* SEARCH BAR */}
-      <View style={styles.searchContainer}>
-        <TextInput
-          placeholder="Search meals..."
-          value={search}
-          onChangeText={setSearch}
-          style={styles.searchInput}
-        />
-      </View>
+      <Animated.View style={{ opacity: fadeAnim }}>
+        <View style={styles.searchContainer}>
+          <TextInput
+            placeholder="Search meals..."
+            value={search}
+            onChangeText={setSearch}
+            style={styles.searchInput}
+          />
+        </View>
+      </Animated.View>
 
-      {/* BUTTON ADD MEAL */}
-      <TouchableOpacity style={styles.addButton} onPress={handleAddMeal}>
-        <Text style={styles.addButtonText}>+ Add Meal Plan</Text>
-      </TouchableOpacity>
+      <Animated.View style={{ opacity: fadeAnim }}>
+        <TouchableOpacity style={styles.addButton} onPress={handleAddMeal}>
+          <Text style={styles.addButtonText}>+ Add Meal Plan</Text>
+        </TouchableOpacity>
+      </Animated.View>
 
-      {/* FEATURED */}
-      <View style={styles.section}>
+      <Animated.View style={[
+        styles.section,
+        { opacity: fadeAnim, transform: [{ translateY: slideAnim }] }
+      ]}>
         <Text style={styles.sectionTitle}>Today's Recommendation</Text>
         <Image
           source={{
@@ -69,16 +91,17 @@ export default function HomeScreen() {
         <Text style={styles.mealDesc}>
           Healthy and fresh meal for your day.
         </Text>
-      </View>
+      </Animated.View>
 
-      {/* LIST */}
-      <View style={styles.section}>
-        <Text style={styles.sectionTitle}>Your Meal Plan</Text>
+      <Animated.View style={{ opacity: fadeAnim }}>
+        <View style={styles.section}>
+          <Text style={styles.sectionTitle}>Your Meal Plan</Text>
 
-        {meals.map((item) => (
-          <MealItem key={item.id} title={item.title} />
-        ))}
-      </View>
+          {meals.map((item) => (
+            <MealItem key={item.id} title={item.title} />
+          ))}
+        </View>
+      </Animated.View>
 
     </ScrollView>
   );

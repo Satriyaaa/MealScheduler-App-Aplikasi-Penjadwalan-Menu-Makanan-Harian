@@ -1,10 +1,11 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import {
   View,
   Text,
   ScrollView,
   StyleSheet,
-  TouchableOpacity
+  TouchableOpacity,
+  Animated
 } from 'react-native';
 
 import { Ionicons } from '@expo/vector-icons';
@@ -16,6 +17,24 @@ export default function AddMealPlan() {
   const [mealName, setMealName] = useState('');
   const [category, setCategory] = useState('');
 
+  const fadeAnim = useRef(new Animated.Value(0)).current;
+  const slideAnim = useRef(new Animated.Value(60)).current;
+
+  useEffect(() => {
+    Animated.parallel([
+      Animated.timing(fadeAnim, {
+        toValue: 1,
+        duration: 700,
+        useNativeDriver: true
+      }),
+      Animated.timing(slideAnim, {
+        toValue: 0,
+        duration: 700,
+        useNativeDriver: true
+      })
+    ]).start();
+  }, []);
+
   const handleSave = () => {
     alert(`Meal Added:\n${mealName} (${category})`);
   };
@@ -23,8 +42,10 @@ export default function AddMealPlan() {
   return (
     <ScrollView style={styles.container}>
 
-      {/* HEADER */}
-      <View style={styles.header}>
+      <Animated.View style={[
+        styles.header,
+        { opacity: fadeAnim, transform: [{ translateY: slideAnim }] }
+      ]}>
         <View style={styles.topRow}>
           <Text style={styles.title}>Add Meal Plan</Text>
 
@@ -36,10 +57,12 @@ export default function AddMealPlan() {
         <Text style={styles.subtitle}>
           Add your new meal 🍽️
         </Text>
-      </View>
+      </Animated.View>
 
-      {/* FORM */}
-      <View style={styles.formContainer}>
+      <Animated.View style={[
+        styles.formContainer,
+        { opacity: fadeAnim, transform: [{ translateY: slideAnim }] }
+      ]}>
 
         <FormInput
           label="Meal Name"
@@ -48,7 +71,6 @@ export default function AddMealPlan() {
           placeholder="Enter meal name..."
         />
 
-        {/* CATEGORY */}
         <Text style={styles.label}>Category</Text>
 
         <View style={styles.categoryContainer}>
@@ -73,12 +95,11 @@ export default function AddMealPlan() {
           ))}
         </View>
 
-        {/* SAVE BUTTON */}
         <TouchableOpacity style={styles.saveButton} onPress={handleSave}>
           <Text style={styles.saveButtonText}>Save Meal</Text>
         </TouchableOpacity>
 
-      </View>
+      </Animated.View>
 
     </ScrollView>
   );
