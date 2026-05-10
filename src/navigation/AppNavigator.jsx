@@ -1,27 +1,61 @@
 import React from 'react';
+
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 
-import TabNavigator from './TabNavigator';
+import AddMealPlan from '../screens/AddMealPlan';
+import ProfileScreen from '../screens/ProfileScreen';
 import EditProfileScreen from '../screens/EditProfileScreen';
+import LoginScreen from '../screens/LoginScreen';
+import RegisterScreen from '../screens/RegisterScreen';
+
+import BottomTabNavigator from './TabNavigator';
 
 const Stack = createNativeStackNavigator();
 
 export default function AppNavigator() {
   return (
-    <Stack.Navigator>
-      {/* TAB sebagai halaman utama */}
-      <Stack.Screen 
-        name="Main" 
-        component={TabNavigator} 
-        options={{ headerShown: false }} 
+    <Stack.Navigator
+      screenOptions={{
+        headerShown: false
+      }}
+    >
+
+      {/* LOGIN */}
+      <Stack.Screen
+        name="Login"
+        component={LoginScreen}
       />
 
-      {/* Screen tambahan */}
-      <Stack.Screen 
-        name="EditProfile" 
-        component={EditProfileScreen} 
-        options={{ title: 'Edit Profile' }}
+      {/* REGISTER */}
+      <Stack.Screen
+        name="Register"
+        component={RegisterScreen}
       />
+
+       {/* ADD MEAL */}
+       <Stack.Screen
+        name="AddMealPlan"
+        component={AddMealPlan}
+      />
+
+      {/* MAIN TAB */}
+      <Stack.Screen
+        name="MainTabs"
+        component={BottomTabNavigator}
+      />
+
+       {/* PROFILE */}
+      <Stack.Screen
+        name="Profile"
+        component={ProfileScreen}
+      />
+
+      {/* EDIT PROFILE */}
+      <Stack.Screen
+        name="EditProfile"
+        component={EditProfileScreen}
+      />
+
     </Stack.Navigator>
   );
 }
