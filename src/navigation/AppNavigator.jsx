@@ -7,7 +7,7 @@ import ProfileScreen from '../screens/ProfileScreen';
 import EditProfileScreen from '../screens/EditProfileScreen';
 import LoginScreen from '../screens/LoginScreen';
 import RegisterScreen from '../screens/RegisterScreen';
-
+import EditMealScreen from '../screens/EditMealScreen';
 import BottomTabNavigator from './TabNavigator';
 
 const Stack = createNativeStackNavigator();
@@ -54,6 +54,10 @@ export default function AppNavigator() {
       <Stack.Screen
         name="EditProfile"
         component={EditProfileScreen}
+      />
+      <Stack.Screen
+         name="EditMeal"
+         component={EditMealScreen}
       />
 
     </Stack.Navigator>

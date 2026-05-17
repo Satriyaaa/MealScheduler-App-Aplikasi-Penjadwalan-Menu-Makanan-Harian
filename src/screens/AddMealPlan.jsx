@@ -5,7 +5,8 @@ import {
   ScrollView,
   StyleSheet,
   TouchableOpacity,
-  Animated
+  Animated,
+  Alert
 } from 'react-native';
 
 import { Ionicons } from '@expo/vector-icons';
@@ -14,9 +15,12 @@ import FormInput from '../components/FormInput';
 import { mealCategoryData } from '../data/MealCategoryData';
 
 export default function AddMealPlan() {
+
+  // STATE
   const [mealName, setMealName] = useState('');
   const [category, setCategory] = useState('');
 
+  // ANIMATION
   const fadeAnim = useRef(new Animated.Value(0)).current;
   const slideAnim = useRef(new Animated.Value(60)).current;
 
@@ -35,35 +39,100 @@ export default function AddMealPlan() {
     ]).start();
   }, []);
 
-  const handleSave = () => {
-    alert(`Meal Added:\n${mealName} (${category})`);
+  // POST API
+  const handleSave = async () => {
+
+    // VALIDASI
+    if (mealName === '' || category === '') {
+      Alert.alert('Error', 'Please fill all fields');
+      return;
+    }
+
+    try {
+
+      const response = await fetch(
+        'https://6a01937e36fb6ad04de13121.mockapi.io/meals',
+        {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+
+          body: JSON.stringify({
+            mealName: mealName,
+            category: category,
+          }),
+        }
+      );
+
+      const data = await response.json();
+
+      console.log(data);
+
+      Alert.alert(
+        'Success',
+        'Meal added successfully 🍽️'
+      );
+
+      // RESET FORM
+      setMealName('');
+      setCategory('');
+
+    } catch (error) {
+
+      console.log(error);
+
+      Alert.alert(
+        'Error',
+        'Failed to add meal'
+      );
+    }
   };
 
   return (
     <ScrollView style={styles.container}>
 
-      <Animated.View style={[
-        styles.header,
-        { opacity: fadeAnim, transform: [{ translateY: slideAnim }] }
-      ]}>
+      {/* HEADER */}
+      <Animated.View
+        style={[
+          styles.header,
+          {
+            opacity: fadeAnim,
+            transform: [{ translateY: slideAnim }]
+          }
+        ]}
+      >
+
         <View style={styles.topRow}>
           <Text style={styles.title}>Add Meal Plan</Text>
 
           <TouchableOpacity>
-            <Ionicons name="person-circle-outline" size={30} color="#fff" />
+            <Ionicons
+              name="person-circle-outline"
+              size={30}
+              color="#fff"
+            />
           </TouchableOpacity>
         </View>
 
         <Text style={styles.subtitle}>
           Add your new meal 🍽️
         </Text>
+
       </Animated.View>
 
-      <Animated.View style={[
-        styles.formContainer,
-        { opacity: fadeAnim, transform: [{ translateY: slideAnim }] }
-      ]}>
+      {/* FORM */}
+      <Animated.View
+        style={[
+          styles.formContainer,
+          {
+            opacity: fadeAnim,
+            transform: [{ translateY: slideAnim }]
+          }
+        ]}
+      >
 
+        {/* MEAL NAME */}
         <FormInput
           label="Meal Name"
           value={mealName}
@@ -71,32 +140,47 @@ export default function AddMealPlan() {
           placeholder="Enter meal name..."
         />
 
+        {/* CATEGORY */}
         <Text style={styles.label}>Category</Text>
 
         <View style={styles.categoryContainer}>
+
           {mealCategoryData.map((item) => (
+
             <TouchableOpacity
               key={item.id}
               style={[
                 styles.categoryButton,
-                category === item.name && styles.categoryActive
+                category === item.name &&
+                styles.categoryActive
               ]}
               onPress={() => setCategory(item.name)}
             >
+
               <Text
                 style={[
                   styles.categoryText,
-                  category === item.name && styles.categoryTextActive
+                  category === item.name &&
+                  styles.categoryTextActive
                 ]}
               >
                 {item.name}
               </Text>
+
             </TouchableOpacity>
+
           ))}
+
         </View>
 
-        <TouchableOpacity style={styles.saveButton} onPress={handleSave}>
-          <Text style={styles.saveButtonText}>Save Meal</Text>
+        {/* SAVE BUTTON */}
+        <TouchableOpacity
+          style={styles.saveButton}
+          onPress={handleSave}
+        >
+          <Text style={styles.saveButtonText}>
+            Save Meal
+          </Text>
         </TouchableOpacity>
 
       </Animated.View>
@@ -106,6 +190,7 @@ export default function AddMealPlan() {
 }
 
 const styles = StyleSheet.create({
+
   container: {
     flex: 1,
     backgroundColor: '#f5f5f5'
@@ -187,4 +272,5 @@ const styles = StyleSheet.create({
     color: '#fff',
     fontWeight: 'bold'
   }
+
 });
