@@ -1,41 +1,81 @@
 import React, { useState } from 'react';
+
 import {
   View,
   Text,
   TextInput,
   TouchableOpacity,
   StyleSheet,
-  ScrollView
+  ScrollView,
+  Alert
 } from 'react-native';
 
+import { supabase } from '../config/supabase';
+
 export default function LoginScreen({ navigation }) {
+
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
 
-  const handleLogin = () => {
+  const handleLogin = async () => {
+
     if (email === '' || password === '') {
-      alert('Please fill all fields');
+
+      Alert.alert(
+        'Error',
+        'Please fill all fields'
+      );
+
+      return;
+    }
+
+    // LOGIN SUPABASE
+    const { data, error } =
+      await supabase.auth.signInWithPassword({
+
+        email: email,
+        password: password
+
+      });
+
+    if (error) {
+
+      Alert.alert(
+        'Login Failed',
+        error.message
+      );
+
     } else {
-      alert(`Welcome ${email}`);
-      navigation.replace ('MainTabs');
+
+      Alert.alert(
+        'Success',
+        'Login Success'
+      );
+
+      navigation.replace('MainTabs');
     }
   };
 
   return (
     <ScrollView style={styles.container}>
 
-      {/* HEADER */}
       <View style={styles.header}>
-        <Text style={styles.title}>MealScheduler</Text>
+
+        <Text style={styles.title}>
+          MealScheduler
+        </Text>
+
         <Text style={styles.subtitle}>
           Login to your account 🍽️
         </Text>
+
       </View>
 
-      {/* FORM */}
       <View style={styles.formContainer}>
 
-        <Text style={styles.label}>Email</Text>
+        <Text style={styles.label}>
+          Email
+        </Text>
 
         <TextInput
           placeholder="Enter your email"
@@ -44,7 +84,9 @@ export default function LoginScreen({ navigation }) {
           style={styles.input}
         />
 
-        <Text style={styles.label}>Password</Text>
+        <Text style={styles.label}>
+          Password
+        </Text>
 
         <TextInput
           placeholder="Enter your password"
@@ -54,21 +96,25 @@ export default function LoginScreen({ navigation }) {
           style={styles.input}
         />
 
-        {/* BUTTON LOGIN */}
         <TouchableOpacity
           style={styles.button}
           onPress={handleLogin}
         >
-          <Text style={styles.buttonText}>Login</Text>
+
+          <Text style={styles.buttonText}>
+            Login
+          </Text>
+
         </TouchableOpacity>
 
-        {/* REGISTER */}
         <TouchableOpacity
           onPress={() => navigation.navigate('Register')}
         >
+
           <Text style={styles.registerText}>
             Don't have an account? Register
           </Text>
+
         </TouchableOpacity>
 
       </View>
@@ -78,6 +124,7 @@ export default function LoginScreen({ navigation }) {
 }
 
 const styles = StyleSheet.create({
+
   container: {
     flex: 1,
     backgroundColor: '#f5f5f5'
@@ -140,4 +187,5 @@ const styles = StyleSheet.create({
     color: '#4CAF50',
     fontWeight: 'bold'
   }
+
 });

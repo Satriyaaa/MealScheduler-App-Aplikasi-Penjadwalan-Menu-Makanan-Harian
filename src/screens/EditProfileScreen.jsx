@@ -1,25 +1,88 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
+
 import {
   View,
   Text,
   ScrollView,
   StyleSheet,
   TouchableOpacity,
-  Image
+  Image,
+  Alert
 } from 'react-native';
 
 import { Ionicons } from '@expo/vector-icons';
 
 import ProfileFormInput from '../components/ProfileFormInput';
-import { profileData } from '../data/profileData';
 
-export default function EditProfileScreen() {
-  const [name, setName] = useState(profileData.name);
-  const [email, setEmail] = useState(profileData.email);
-  const [phone, setPhone] = useState(profileData.phone);
+import { supabase } from '../config/supabase';
 
-  const handleSave = () => {
-    alert(`Saved:\n${name}\n${email}\n${phone}`);
+export default function EditProfileScreen({ navigation }) {
+
+  // STATE
+  const [name, setName] = useState('');
+  const [email, setEmail] = useState('');
+  const [phone, setPhone] = useState('');
+
+  // GET USER DATA
+  useEffect(() => {
+
+    getUser();
+
+  }, []);
+
+  const getUser = async () => {
+
+    const {
+      data: { user }
+    } = await supabase.auth.getUser();
+
+    if (user) {
+
+      setName(
+        user.user_metadata.full_name || ''
+      );
+
+      setEmail(
+        user.email || ''
+      );
+
+      setPhone(
+        user.user_metadata.phone || ''
+      );
+    }
+  };
+
+  // SAVE PROFILE
+  const handleSave = async () => {
+
+    const { data, error } =
+      await supabase.auth.updateUser({
+
+        email: email,
+
+        data: {
+          full_name: name,
+          phone: phone
+        }
+
+      });
+
+    if (error) {
+
+      Alert.alert(
+        'Error',
+        error.message
+      );
+
+    } else {
+
+      Alert.alert(
+        'Success',
+        'Profile updated successfully'
+      );
+
+      navigation.goBack();
+    }
   };
 
   return (
@@ -27,25 +90,42 @@ export default function EditProfileScreen() {
 
       {/* HEADER */}
       <View style={styles.header}>
+
         <View style={styles.topRow}>
-          <Text style={styles.title}>Edit Profile</Text>
-          <Ionicons name="person-circle-outline" size={30} color="#fff" />
+
+          <Text style={styles.title}>
+            Edit Profile
+          </Text>
+
+          <Ionicons
+            name="person-circle-outline"
+            size={30}
+            color="#fff"
+          />
+
         </View>
 
         {/* AVATAR */}
         <View style={styles.avatarContainer}>
+
           <Image
             source={{
               uri: 'https://cdn-icons-png.flaticon.com/512/149/149071.png'
             }}
             style={styles.avatar}
           />
-          <Text style={styles.changePhoto}>Change Photo</Text>
+
+          <Text style={styles.changePhoto}>
+            Change Photo
+          </Text>
+
         </View>
+
       </View>
 
       {/* FORM */}
       <View style={styles.formContainer}>
+
         <ProfileFormInput
           label="Full Name"
           value={name}
@@ -68,9 +148,17 @@ export default function EditProfileScreen() {
         />
 
         {/* SAVE BUTTON */}
-        <TouchableOpacity style={styles.saveButton} onPress={handleSave}>
-          <Text style={styles.saveButtonText}>Save Changes</Text>
+        <TouchableOpacity
+          style={styles.saveButton}
+          onPress={handleSave}
+        >
+
+          <Text style={styles.saveButtonText}>
+            Save Changes
+          </Text>
+
         </TouchableOpacity>
+
       </View>
 
     </ScrollView>
@@ -78,6 +166,7 @@ export default function EditProfileScreen() {
 }
 
 const styles = StyleSheet.create({
+
   container: {
     flex: 1,
     backgroundColor: '#f5f5f5'
@@ -135,4 +224,5 @@ const styles = StyleSheet.create({
     color: '#fff',
     fontWeight: 'bold'
   }
+
 });

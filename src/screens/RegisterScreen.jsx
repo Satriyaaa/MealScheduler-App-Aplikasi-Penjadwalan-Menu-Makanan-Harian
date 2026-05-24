@@ -1,12 +1,16 @@
 import React, { useState } from 'react';
+
 import {
   View,
   Text,
   TextInput,
   TouchableOpacity,
   StyleSheet,
- ScrollView
+  ScrollView,
+  Alert
 } from 'react-native';
+
+import { supabase } from '../config/supabase';
 
 export default function RegisterScreen({ navigation }) {
 
@@ -15,7 +19,7 @@ export default function RegisterScreen({ navigation }) {
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
 
-  const handleRegister = () => {
+  const handleRegister = async () => {
 
     if (
       name === '' ||
@@ -23,26 +27,56 @@ export default function RegisterScreen({ navigation }) {
       password === '' ||
       confirmPassword === ''
     ) {
-      alert('Please fill all fields');
+      Alert.alert(
+        'Error',
+        'Please fill all fields'
+      );
       return;
     }
 
     if (password !== confirmPassword) {
-      alert('Password does not match');
+      Alert.alert(
+        'Error',
+        'Password does not match'
+      );
       return;
     }
 
-    // BERHASIL REGISTER
-    alert('Register Success');
+    // REGISTER SUPABASE
+    const { data, error } = await supabase.auth.signUp({
 
-    // PINDAH KE LOGIN
-    navigation.navigate('Login');
+      email: email,
+      password: password,
+
+      options: {
+        data: {
+          full_name: name
+        }
+      }
+
+    });
+
+    if (error) {
+
+      Alert.alert(
+        'Register Failed',
+        error.message
+      );
+
+    } else {
+
+      Alert.alert(
+        'Success',
+        'Register Success'
+      );
+
+      navigation.navigate('Login');
+    }
   };
 
   return (
     <ScrollView style={styles.container}>
 
-      {/* HEADER */}
       <View style={styles.header}>
         <Text style={styles.title}>Register</Text>
 
@@ -51,10 +85,8 @@ export default function RegisterScreen({ navigation }) {
         </Text>
       </View>
 
-      {/* FORM */}
       <View style={styles.formContainer}>
 
-        {/* NAME */}
         <Text style={styles.label}>Full Name</Text>
 
         <TextInput
@@ -64,7 +96,6 @@ export default function RegisterScreen({ navigation }) {
           style={styles.input}
         />
 
-        {/* EMAIL */}
         <Text style={styles.label}>Email</Text>
 
         <TextInput
@@ -74,7 +105,6 @@ export default function RegisterScreen({ navigation }) {
           style={styles.input}
         />
 
-        {/* PASSWORD */}
         <Text style={styles.label}>Password</Text>
 
         <TextInput
@@ -85,8 +115,9 @@ export default function RegisterScreen({ navigation }) {
           style={styles.input}
         />
 
-        {/* CONFIRM PASSWORD */}
-        <Text style={styles.label}>Confirm Password</Text>
+        <Text style={styles.label}>
+          Confirm Password
+        </Text>
 
         <TextInput
           placeholder="Confirm your password"
@@ -96,21 +127,25 @@ export default function RegisterScreen({ navigation }) {
           style={styles.input}
         />
 
-        {/* BUTTON REGISTER */}
         <TouchableOpacity
           style={styles.button}
           onPress={handleRegister}
         >
-          <Text style={styles.buttonText}>Register</Text>
+
+          <Text style={styles.buttonText}>
+            Register
+          </Text>
+
         </TouchableOpacity>
 
-        {/* LOGIN */}
         <TouchableOpacity
           onPress={() => navigation.navigate('Login')}
         >
+
           <Text style={styles.loginText}>
             Already have an account? Login
           </Text>
+
         </TouchableOpacity>
 
       </View>
@@ -120,6 +155,7 @@ export default function RegisterScreen({ navigation }) {
 }
 
 const styles = StyleSheet.create({
+
   container: {
     flex: 1,
     backgroundColor: '#f5f5f5'
@@ -182,4 +218,5 @@ const styles = StyleSheet.create({
     color: '#4CAF50',
     fontWeight: 'bold'
   }
+
 });

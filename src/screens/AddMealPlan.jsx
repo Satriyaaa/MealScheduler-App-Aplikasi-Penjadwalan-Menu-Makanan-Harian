@@ -13,8 +13,9 @@ import { Ionicons } from '@expo/vector-icons';
 
 import FormInput from '../components/FormInput';
 import { mealCategoryData } from '../data/MealCategoryData';
+import { supabase } from '../config/supabase';
 
-export default function AddMealPlan() {
+export default function AddMealPlan({ navigation }) {
 
   // STATE
   const [mealName, setMealName] = useState('');
@@ -24,19 +25,25 @@ export default function AddMealPlan() {
   const fadeAnim = useRef(new Animated.Value(0)).current;
   const slideAnim = useRef(new Animated.Value(60)).current;
 
+  // LOAD ANIMATION
   useEffect(() => {
+
     Animated.parallel([
+
       Animated.timing(fadeAnim, {
         toValue: 1,
         duration: 700,
         useNativeDriver: true
       }),
+
       Animated.timing(slideAnim, {
         toValue: 0,
         duration: 700,
         useNativeDriver: true
       })
+
     ]).start();
+
   }, []);
 
   // POST API
@@ -44,30 +51,36 @@ export default function AddMealPlan() {
 
     // VALIDASI
     if (mealName === '' || category === '') {
-      Alert.alert('Error', 'Please fill all fields');
+
+      Alert.alert(
+        'Error',
+        'Please fill all fields'
+      );
+
       return;
     }
 
-    try {
-
-      const response = await fetch(
-        'https://6a01937e36fb6ad04de13121.mockapi.io/meals',
+    // INSERT DATA
+    const { data, error } = await supabase
+      .from('meals')
+      .insert([
         {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-          },
-
-          body: JSON.stringify({
-            mealName: mealName,
-            category: category,
-          }),
+          meal_name: mealName,
+          category: category
         }
+      ]);
+
+    // ERROR
+    if (error) {
+
+      console.log(error);
+
+      Alert.alert(
+        'Error',
+        'Failed to add meal'
       );
 
-      const data = await response.json();
-
-      console.log(data);
+    } else {
 
       Alert.alert(
         'Success',
@@ -78,14 +91,8 @@ export default function AddMealPlan() {
       setMealName('');
       setCategory('');
 
-    } catch (error) {
-
-      console.log(error);
-
-      Alert.alert(
-        'Error',
-        'Failed to add meal'
-      );
+      // KEMBALI KE HOMESCREEN
+      navigation.goBack();
     }
   };
 
@@ -104,15 +111,21 @@ export default function AddMealPlan() {
       >
 
         <View style={styles.topRow}>
-          <Text style={styles.title}>Add Meal Plan</Text>
+
+          <Text style={styles.title}>
+            Add Meal Plan
+          </Text>
 
           <TouchableOpacity>
+
             <Ionicons
               name="person-circle-outline"
               size={30}
               color="#fff"
             />
+
           </TouchableOpacity>
+
         </View>
 
         <Text style={styles.subtitle}>
@@ -141,7 +154,9 @@ export default function AddMealPlan() {
         />
 
         {/* CATEGORY */}
-        <Text style={styles.label}>Category</Text>
+        <Text style={styles.label}>
+          Category
+        </Text>
 
         <View style={styles.categoryContainer}>
 
@@ -151,6 +166,7 @@ export default function AddMealPlan() {
               key={item.id}
               style={[
                 styles.categoryButton,
+
                 category === item.name &&
                 styles.categoryActive
               ]}
@@ -160,6 +176,7 @@ export default function AddMealPlan() {
               <Text
                 style={[
                   styles.categoryText,
+
                   category === item.name &&
                   styles.categoryTextActive
                 ]}
@@ -178,9 +195,11 @@ export default function AddMealPlan() {
           style={styles.saveButton}
           onPress={handleSave}
         >
+
           <Text style={styles.saveButtonText}>
             Save Meal
           </Text>
+
         </TouchableOpacity>
 
       </Animated.View>

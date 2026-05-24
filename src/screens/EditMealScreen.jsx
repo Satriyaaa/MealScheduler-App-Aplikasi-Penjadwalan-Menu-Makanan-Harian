@@ -13,6 +13,7 @@ import { Ionicons } from '@expo/vector-icons';
 
 import FormInput from '../components/FormInput';
 import { mealCategoryData } from '../data/MealCategoryData';
+import { supabase } from '../config/supabase';
 
 export default function EditMealScreen({ route, navigation }) {
 
@@ -20,13 +21,14 @@ export default function EditMealScreen({ route, navigation }) {
   const { meal } = route.params;
 
   // STATE
-  const [mealName, setMealName] = useState(meal.mealName);
+  const [mealName, setMealName] = useState(meal.meal_name);
   const [category, setCategory] = useState(meal.category);
 
   // ANIMATION
   const fadeAnim = useRef(new Animated.Value(0)).current;
   const slideAnim = useRef(new Animated.Value(50)).current;
 
+  // LOAD ANIMATION
   useEffect(() => {
 
     Animated.parallel([
@@ -47,7 +49,7 @@ export default function EditMealScreen({ route, navigation }) {
 
   }, []);
 
-  // UPDATE API (PUT)
+  // UPDATE API
   const handleUpdate = async () => {
 
     // VALIDASI
@@ -61,32 +63,17 @@ export default function EditMealScreen({ route, navigation }) {
       return;
     }
 
-    try {
+    // UPDATE DATA
+    const { error } = await supabase
+      .from('meals')
+      .update({
+        meal_name: mealName,
+        category: category
+      })
+      .eq('id', meal.id);
 
-      await fetch(
-        `https://6a01937e36fb6ad04de13121.mockapi.io/meals/${meal.id}`,
-        {
-          method: 'PUT',
-
-          headers: {
-            'Content-Type': 'application/json',
-          },
-
-          body: JSON.stringify({
-            mealName: mealName,
-            category: category,
-          }),
-        }
-      );
-
-      Alert.alert(
-        'Success',
-        'Meal updated successfully 🍽️'
-      );
-
-      navigation.goBack();
-
-    } catch (error) {
+    // ERROR
+    if (error) {
 
       console.log(error);
 
@@ -94,6 +81,16 @@ export default function EditMealScreen({ route, navigation }) {
         'Error',
         'Failed to update meal'
       );
+
+    } else {
+
+      Alert.alert(
+        'Success',
+        'Meal updated successfully 🍽️'
+      );
+
+      // KEMBALI KE HOMESCREEN
+      navigation.goBack();
     }
   };
 
@@ -118,11 +115,13 @@ export default function EditMealScreen({ route, navigation }) {
           </Text>
 
           <TouchableOpacity>
+
             <Ionicons
               name="create-outline"
               size={30}
               color="#fff"
             />
+
           </TouchableOpacity>
 
         </View>

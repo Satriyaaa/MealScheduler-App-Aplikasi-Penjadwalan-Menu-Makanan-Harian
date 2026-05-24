@@ -2,7 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import {
   View,
   Text,
- Image,
+  Image,
   ScrollView,
   TextInput,
   StyleSheet,
@@ -18,6 +18,7 @@ import {
 import { Ionicons } from '@expo/vector-icons';
 
 import MealItem from '../components/MealItem';
+import { supabase } from '../config/supabase';
 
 export default function HomeScreen({ navigation }) {
 
@@ -50,29 +51,23 @@ export default function HomeScreen({ navigation }) {
 
   }, []);
 
-  // GET API
+  // AUTO REFRESH
   useFocusEffect(
     React.useCallback(() => {
-  
+
       getMeals();
-  
+
     }, [])
   );
 
   // GET DATA
   const getMeals = async () => {
 
-    try {
+    const { data, error } = await supabase
+      .from('meals')
+      .select('*');
 
-      const response = await fetch(
-        'https://6a01937e36fb6ad04de13121.mockapi.io/meals'
-      );
-
-      const data = await response.json();
-
-      setMeals(data);
-
-    } catch (error) {
+    if (error) {
 
       console.log(error);
 
@@ -80,6 +75,11 @@ export default function HomeScreen({ navigation }) {
         'Error',
         'Failed to load meals'
       );
+
+    } else {
+
+      setMeals(data);
+
     }
   };
 
@@ -101,16 +101,23 @@ export default function HomeScreen({ navigation }) {
 
           onPress: async () => {
 
-            try {
+            const { error } = await supabase
+              .from('meals')
+              .delete()
+              .eq('id', id);
 
-              await fetch(
-                `https://6a01937e36fb6ad04de13121.mockapi.io/meals/${id}`,
-                {
-                  method: 'DELETE'
-                }
+            if (error) {
+
+              console.log(error);
+
+              Alert.alert(
+                'Error',
+                'Failed to delete meal'
               );
 
-              // UPDATE STATE
+            } else {
+
+              // UPDATE STATE LANGSUNG
               setMeals(
                 meals.filter((item) => item.id !== id)
               );
@@ -118,15 +125,6 @@ export default function HomeScreen({ navigation }) {
               Alert.alert(
                 'Berhasil',
                 'Meal berhasil dihapus'
-              );
-
-            } catch (error) {
-
-              console.log(error);
-
-              Alert.alert(
-                'Error',
-                'Failed to delete meal'
               );
             }
           }
@@ -138,7 +136,7 @@ export default function HomeScreen({ navigation }) {
 
   // SEARCH FILTER
   const filteredMeals = meals.filter((item) =>
-    item.mealName
+    item.meal_name
       ?.toLowerCase()
       .includes(search.toLowerCase())
   );
@@ -265,7 +263,7 @@ export default function HomeScreen({ navigation }) {
 
               {/* MEAL ITEM */}
               <MealItem
-                title={`${item.mealName} (${item.category})`}
+                title={`${item.meal_name} (${item.category})`}
               />
 
               {/* BUTTON CONTAINER */}
